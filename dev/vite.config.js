@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://wakili-production-1234c8f3.up.railway.app',
         changeOrigin: true,
       },
     },

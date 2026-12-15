@@ -10,18 +10,16 @@ const CONTACT = {
 
 const LOGO = '/logo.png'; // put logo.png in your public/ folder
 
-const IMAGES = { about:  { src: '1.jpg', alt: 'Portrait of Kevin Titus Wamae', tone: '#4A2E1E' }, help: null };
+const IMAGES = { about: { src: '1.jpg', alt: 'Portrait of Kevin Titus Wamae', tone: '#4A2E1E' }, help: null };
 
 // Hero slideshow: put image paths in src. Leave null to show a placeholder.
 const SLIDES = [
-  { src: '1.jpg', alt: 'Portrait of Kevin Titus Wamae', tone: '#A2417' },
+  { src: '1.jpg', alt: 'Portrait of Kevin Titus Wamae', tone: '#3A2417' },
   { src: '2.jpg', alt: 'Nairobi commercial district', tone: '#3A2417' },
   { src: '3.jpg', alt: 'Boardroom consultation', tone: '#52352A' },
   { src: '4.jpg', alt: 'Global mobility and enterprise', tone: '#3A2417' },
   { src: '5.jpg', alt: 'Global mobility and enterprise', tone: '#3A2417' },
   { src: '6.jpg', alt: 'Global mobility and enterprise', tone: '#2F1D13' },
-
-
 ];
 const SLIDE_MS = 6000; // time each slide stays
 const FADE_MS = 1200; // crossfade length
@@ -74,15 +72,21 @@ const CLIENTS = [
   'Family offices and high-net-worth individuals on private wealth, estate and succession matters',
 ];
 
+const NAV_LINKS = [
+  ['About', '#about'],
+  ['Practice Areas', '#practice-areas'],
+  ['Clients I Advise', '#clients'],
+  ['Contact', '#contact'],
+];
 
-const WRAP = 'mx-auto w-full max-w-[1120px] px-6';
+const WRAP = 'mx-auto w-full max-w-[1120px] px-4 sm:px-6';
 const SERIF = "font-['Fraunces',Georgia,serif] font-medium";
 const BTN =
-  'inline-block bg-[#B5470C] hover:bg-[#913809] text-white px-6 py-3 text-sm font-semibold transition-colors';
+  'inline-block bg-[#B5470C] hover:bg-[#913809] active:bg-[#7A2F07] text-white px-5 py-3 sm:px-6 text-sm font-semibold transition-colors text-center';
 const BTN_GHOST =
-  'inline-block border border-white/50 hover:bg-white/10 text-white px-6 py-3 text-sm font-semibold transition-colors';
-const H2 = `${SERIF} text-2xl md:text-3xl leading-tight text-[#2A1810]`;
-const SECTION = 'py-16 md:py-24';
+  'inline-block border border-white/50 hover:bg-white/10 active:bg-white/15 text-white px-5 py-3 sm:px-6 text-sm font-semibold transition-colors text-center';
+const H2 = `${SERIF} text-2xl sm:text-3xl leading-tight text-[#2A1810]`;
+const SECTION = 'py-12 sm:py-16 md:py-24';
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -171,11 +175,11 @@ export default function ClientHomepage() {
   const [mounted, setMounted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [openAreas, setOpenAreas] = useState({});
   const [ready, setReady] = useState(false);
   const reduceMotion = prefersReducedMotion();
 
-  // Load the remaining hero slides only after the page has finished loading.
   useEffect(() => {
     if (document.readyState === 'complete') {
       setReady(true);
@@ -224,7 +228,6 @@ export default function ClientHomepage() {
     setSlide(next);
   };
 
-  // One timer per slide: resets on manual change, pauses on hover.
   useEffect(() => {
     if (paused || reduceMotion) return undefined;
     const t = setTimeout(() => goTo((slide + 1) % SLIDES.length), SLIDE_MS);
@@ -232,38 +235,36 @@ export default function ClientHomepage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slide, paused]);
 
+  const solidHeader = scrolled || menuOpen;
+
   return (
     <div className="min-h-screen bg-white pb-[72px] font-['DM_Sans',system-ui,sans-serif] leading-relaxed text-[#2B2118] md:pb-0">
       {/* Header */}
       <header
         className={`fixed inset-x-0 top-0 z-20 border-b transition-all duration-300 ${
-          scrolled
+          solidHeader
             ? 'border-[#4A2E1E] bg-[#2A1810]'
             : 'border-transparent bg-transparent'
         }`}
       >
-        <div className={`${WRAP} flex h-[72px] items-center justify-between gap-6`}>
-          <Link to="/" className="flex items-center gap-3.5 leading-tight">
+        <div className={`${WRAP} flex h-[72px] items-center justify-between gap-4 sm:gap-6`}>
+          <Link to="/" onClick={() => setMenuOpen(false)} className="flex min-w-0 items-center gap-3 leading-tight sm:gap-3.5">
             <img
               src={LOGO}
               alt=""
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="h-11 w-auto flex-none bg-white rounded-3xl p-1  "
+              className="h-10 w-auto flex-none rounded-3xl bg-white p-1 sm:h-11"
             />
-            <div>
-              <b className={`${SERIF} block text-xl text-white`}>Kevin Titus Wamae</b>
-              <span className="text-xs text-[#D9C5AE]">Advocate of the High Court of Kenya</span>
+            <div className="truncate">
+              <b className={`${SERIF} block truncate text-lg text-white sm:text-xl`}>Kevin Titus Wamae</b>
+              <span className="block truncate text-[11px] text-[#D9C5AE] sm:text-xs">Advocate of the High Court of Kenya</span>
             </div>
           </Link>
+
           <nav aria-label="Main" className="hidden gap-7 text-[15px] text-[#EDE4D8] md:flex">
-            {[
-              ['About', '#about'],
-              ['Practice Areas', '#practice-areas'],
-              ['Clients I Advise', '#clients'],
-              ['Contact', '#contact'],
-            ].map(([label, href]) => (
+            {NAV_LINKS.map(([label, href]) => (
               <a
                 key={label}
                 href={href}
@@ -273,15 +274,73 @@ export default function ClientHomepage() {
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-5">
-            <Link to="/login" className="hidden text-[13px] text-[#B9AB99] hover:text-white md:inline">
+
+          <div className="hidden items-center gap-5 md:flex">
+            <Link to="/login" className="text-[13px] text-[#B9AB99] hover:text-white">
               Counsel Login
             </Link>
-            <a href="#contact" className={`${BTN} hidden md:inline-block`}>
+            <a href="#contact" className={BTN}>
               Book Consultation
             </a>
           </div>
+
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex h-10 w-10 flex-none items-center justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B5470C] md:hidden"
+          >
+            {menuOpen ? (
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            )}
+          </button>
         </div>
+
+        {menuOpen && (
+          <nav
+            id="mobile-nav"
+            aria-label="Mobile Navigation"
+            className="border-t border-[#4A2E1E] bg-[#2A1810] px-4 pb-6 pt-3 md:hidden"
+          >
+            <ul className="divide-y divide-[#4A2E1E]/60 text-base text-[#EDE4D8]">
+              {NAV_LINKS.map(([label, href]) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block py-3.5 hover:text-white"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link
+                  to="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="block py-3.5 text-sm text-[#D9C5AE] hover:text-white"
+                >
+                  Counsel Login
+                </Link>
+              </li>
+            </ul>
+            <a
+              href="#contact"
+              onClick={() => setMenuOpen(false)}
+              className={`${BTN} mt-3 block w-full`}
+            >
+              Book Consultation
+            </a>
+          </nav>
+        )}
       </header>
 
       {/* Hero slideshow */}
@@ -294,8 +353,6 @@ export default function ClientHomepage() {
           {SLIDES.map((sl, i) => {
             const isActive = i === slide;
             const isPrev = i === prevSlide && !isActive;
-            // The incoming slide fades in over the outgoing one, which stays fully opaque
-            // and keeps zooming until it is covered. No dip, no shrink.
             const motion = reduceMotion
               ? undefined
               : isActive || isPrev
@@ -321,21 +378,21 @@ export default function ClientHomepage() {
           })}
         </div>
         <div className="absolute inset-0 bg-[#2A1810]/80" />
-        <div className={`${WRAP} relative pb-24 pt-12 md:pt-16`}>
+        <div className={`${WRAP} relative pb-24 pt-28 md:pt-32`}>
           <div className="max-w-[620px]">
-            <Reveal as="h1" immediate delay={100} className={`${SERIF} max-w-[520px] text-[26px] leading-tight md:text-[32px] lg:text-4xl`}>
+            <Reveal as="h1" immediate delay={100} className={`${SERIF} max-w-[520px] text-2xl leading-snug sm:text-[32px] sm:leading-tight lg:text-4xl`}>
               Counsel for investment, immigration, tax and private wealth in Kenya.
             </Reveal>
-            <Reveal as="p" immediate delay={250} className="mt-5 max-w-[560px] text-base text-[#DCD3C6]">
+            <Reveal as="p" immediate delay={250} className="mt-4 max-w-[560px] text-[15px] text-[#DCD3C6] sm:mt-5 sm:text-base">
               Advocate of the High Court of Kenya specialising in Investment, Immigration, Tax and
               Trust law. I advise local and foreign clients on establishing, structuring,
               protecting and growing their personal and commercial interests in Kenya.
             </Reveal>
-            <Reveal immediate delay={400} className="mt-9 flex flex-wrap gap-3">
-              <a href="#contact" className={BTN}>Schedule a  Consultation</a>
+            <Reveal immediate delay={400} className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap">
+              <a href="#contact" className={BTN}>Schedule a Consultation</a>
               <a href="#practice-areas" className={BTN_GHOST}>View Practice Areas</a>
             </Reveal>
-            <Reveal as="ul" immediate delay={550} className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-sm text-[#E8DCCB]">
+            <Reveal as="ul" immediate delay={550} className="mt-10 flex flex-col gap-2.5 text-[13px] text-[#E8DCCB] sm:mt-12 sm:flex-row sm:flex-wrap sm:gap-x-7 sm:gap-y-3 sm:text-sm">
               {[
                 'Advocate of the High Court of Kenya',
                 'Advanced Tax Strategist',
@@ -346,30 +403,32 @@ export default function ClientHomepage() {
             </Reveal>
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-7 z-[2]">
-          <div className={`${WRAP} flex gap-2.5`}>
+        <div className="absolute inset-x-0 bottom-6 z-[2] sm:bottom-7">
+          <div className={`${WRAP} flex gap-2 sm:gap-2.5`}>
             {SLIDES.map((sl, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={`Show slide ${i + 1}`}
                 onClick={() => goTo(i)}
-                className={`h-[3px] w-9 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
-                  i === slide ? 'bg-[#B5470C]' : 'bg-white/35'
-                }`}
-              />
+                className="group cursor-pointer py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span
+                  className={`block h-[3px] w-7 sm:w-9 ${
+                    i === slide ? 'bg-[#B5470C]' : 'bg-white/35 group-hover:bg-white/60'
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-     
-
       {/* Practice areas */}
       <section id="practice-areas" className={`${SECTION} scroll-mt-[72px] border-y border-[#E3D7C6] bg-white`}>
         <div className={WRAP}>
           <Reveal as="h2" className={H2}>Areas of Practice</Reveal>
-          <ul className="mt-10 border-b border-[#E3D7C6]">
+          <ul className="mt-6 border-b border-[#E3D7C6] sm:mt-10">
             {PRACTICE_AREAS.map((a, idx) => {
               const isOpen = Boolean(openAreas[idx]);
               return (
@@ -380,15 +439,15 @@ export default function ClientHomepage() {
                       aria-expanded={isOpen}
                       aria-controls={`area-${idx}`}
                       onClick={() => setOpenAreas((o) => ({ ...o, [idx]: !o[idx] }))}
-                      className="flex w-full cursor-pointer items-center justify-between gap-6 py-7 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B5470C]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#B5470C] sm:gap-6 sm:py-7"
                     >
-                      <span className={`${SERIF} text-xl leading-snug text-[#4A2E1E] md:text-2xl`}>
+                      <span className={`${SERIF} text-lg leading-snug text-[#4A2E1E] sm:text-xl md:text-2xl`}>
                         {a.title}
                       </span>
                       <svg
                         aria-hidden="true"
                         viewBox="0 0 20 20"
-                        className={`h-6 w-6 flex-none text-[#B5470C] transition-transform duration-300 motion-reduce:transition-none ${
+                        className={`h-5 w-5 flex-none text-[#B5470C] transition-transform duration-300 motion-reduce:transition-none sm:h-6 sm:w-6 ${
                           isOpen ? 'rotate-180' : ''
                         }`}
                         fill="none"
@@ -410,7 +469,7 @@ export default function ClientHomepage() {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="max-w-[760px] space-y-3 pb-8">
+                      <div className="max-w-[760px] space-y-3 pb-6 text-[15px] sm:pb-8 sm:text-base">
                         {a.body.map((t, i) => (
                           <p
                             key={i}
@@ -430,27 +489,28 @@ export default function ClientHomepage() {
               );
             })}
           </ul>
-          <Reveal className="flex flex-wrap items-center justify-between gap-5 border-t border-[#E3D7C6] pt-10">
-            <p className={`${SERIF} text-[22px] text-[#2A1810]`}>Discuss in Confidence?</p>
-            <a href="#contact" className={BTN}>Book Consultation</a>
+          <Reveal className="flex flex-col items-start justify-between gap-4 border-t border-[#E3D7C6] pt-8 sm:flex-row sm:items-center sm:gap-5 sm:pt-10">
+            <p className={`${SERIF} text-xl text-[#2A1810] sm:text-[22px]`}>Discuss in Confidence?</p>
+            <a href="#contact" className={`${BTN} w-full sm:w-auto`}>Book Consultation</a>
           </Reveal>
         </div>
       </section>
-       {/* About */}
+
+      {/* About */}
       <section id="about" className={`${SECTION} scroll-mt-[72px]`}>
         <div className={`${WRAP} grid items-center gap-8 md:grid-cols-2 md:gap-16`}>
           <Reveal className="aspect-[4/3] overflow-hidden border border-[#E3D7C6] bg-[#4A2E1E]">
-            <Slot src={'1.jpg'} alt="Kevin at work" label="Working shot (4:3)" />
+            <Slot src={IMAGES.about.src} alt={IMAGES.about.alt} label="Working shot (4:3)" tone={IMAGES.about.tone} />
           </Reveal>
           <Reveal delay={150}>
             <h2 className={H2}>About</h2>
-            <p className="mt-5 text-lg text-[#4A3B2E]">
+            <p className="mt-4 text-base text-[#4A3B2E] sm:mt-5 sm:text-lg">
               I am regularly instructed by local and international investors, family offices and
               high-net-worth individuals navigating Kenya’s regulatory, tax and immigration
               frameworks. My practice combines technical excellence with commercial pragmatism,
               focused on clear advice, risk management and practical outcomes.
             </p>
-            <p className={`${SERIF} mt-6 border-l-4 border-[#B5470C] pl-5 text-[22px] italic text-[#4A2E1E]`}>
+            <p className={`${SERIF} mt-5 border-l-4 border-[#B5470C] pl-4 text-xl italic text-[#4A2E1E] sm:mt-6 sm:pl-5 sm:text-[22px]`}>
               Measured counsel. Practical solutions.
             </p>
           </Reveal>
@@ -460,49 +520,48 @@ export default function ClientHomepage() {
       {/* Clients */}
       <section id="clients" className={`${SECTION} scroll-mt-[72px]`}>
         <div className={`${WRAP} grid items-center gap-8 md:grid-cols-2 md:gap-16`}>
-          <Reveal>
+          <Reveal className="order-2 md:order-1">
             <h2 className={H2}>Clients I Advise</h2>
-            <p className="mt-4 text-[17px] text-[#4A3B2E]">I act for:</p>
-            <ul className="mt-4 grid gap-2.5">
+            <p className="mt-3 text-base text-[#4A3B2E] sm:mt-4 sm:text-[17px]">I act for:</p>
+            <ul className="mt-3 grid gap-2.5 sm:mt-4">
               {CLIENTS.map((c) => (
                 <li
                   key={c}
-                  className="border border-l-4 border-[#E3D7C6] border-l-[#B5470C] bg-white px-[18px] py-3.5 text-[#4A3B2E]"
+                  className="border border-l-4 border-[#E3D7C6] border-l-[#B5470C] bg-white px-4 py-3 text-[15px] text-[#4A3B2E] sm:px-[18px] sm:py-3.5 sm:text-base"
                 >
                   {c}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-[17px] text-[#4A3B2E]">
+            <p className="mt-4 text-base text-[#4A3B2E] sm:text-[17px]">
               Whether the mandate involves corporate structuring, work permits, tax planning or
               complex dispute resolution, the focus remains the same: precise advice and efficient
               execution.
             </p>
           </Reveal>
-          <Reveal delay={150} className="aspect-[4/3] overflow-hidden border border-[#E3D7C6] bg-[#4A2E1E]">
-            <Slot src={'3.jpg'} alt="Global mobility" label="Mobility / enterprise (4:3)" />
+          <Reveal delay={150} className="order-1 aspect-[4/3] overflow-hidden border border-[#E3D7C6] bg-[#4A2E1E] md:order-2">
+            <Slot src="3.jpg" alt="Global mobility" label="Mobility / enterprise (4:3)" />
           </Reveal>
         </div>
       </section>
 
       {/* Footer */}
-      <footer id="contact" className="bg-[#2A1810] text-[#D8D0C4] mt-10">
+      <footer id="contact" className="mt-16 bg-[#2A1810] text-[#D8D0C4] sm:mt-24">
         <div className={WRAP}>
-          <div className="-mb-6 flex -translate-y-1/2 flex-wrap items-center justify-between gap-6 border border-[#B5470C] bg-[#4A2E1E] p-9">
+          <div className="-mt-12 mb-6 flex flex-col justify-between gap-6 border border-[#B5470C] bg-[#4A2E1E] p-6 sm:-mt-16 sm:p-9 lg:flex-row lg:items-center">
             <div>
-              <h2 className={`${SERIF} max-w-[560px] text-[22px] leading-tight text-white md:text-3xl`}>
+              <h2 className={`${SERIF} max-w-[560px] text-xl leading-snug text-white sm:text-2xl md:text-3xl`}>
                 Ready to discuss an investment, relocation or private wealth matter in Kenya?
               </h2>
-              <p className="mt-2 text-[#E8D9C8]">Schedule a strategy call.</p>
+              <p className="mt-2 text-sm text-[#E8D9C8] sm:text-base">Schedule a strategy call.</p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a href={CONTACT.whatsapp} className={BTN}>Book Consultation</a>
               <a href={`mailto:${CONTACT.email}`} className={BTN_GHOST}>Email</a>
             </div>
           </div>
 
-
-          <div className="grid gap-10 border-t border-[#6B4A33] pb-14 pt-6 text-sm sm:grid-cols-2 md:grid-cols-4">
+          <div className="grid gap-8 border-t border-[#6B4A33] pb-12 pt-8 text-sm sm:grid-cols-2 md:grid-cols-4 md:gap-10 md:pb-14 md:pt-6">
             <div>
               <h3 className={`${SERIF} mb-3 text-lg text-white`}>Law Without Borders</h3>
               <p>Kevin Titus Wamae, Advocate of the High Court of Kenya.</p>
@@ -527,13 +586,13 @@ export default function ClientHomepage() {
               <h3 className={`${SERIF} mb-3 text-lg text-white`}>Contact</h3>
               <ul className="grid gap-2">
                 <li>{CONTACT.office}</li>
-                <li><a href={`mailto:${CONTACT.email}`} className="hover:text-white">{CONTACT.email}</a></li>
+                <li><a href={`mailto:${CONTACT.email}`} className="break-all hover:text-white">{CONTACT.email}</a></li>
                 <li><a href={CONTACT.whatsapp} className="hover:text-white">{CONTACT.phone} (WhatsApp)</a></li>
               </ul>
             </div>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-3 border-t border-[#6B4A33] py-6 text-xs text-[#A89580]">
+          <div className="flex flex-col justify-between gap-3 border-t border-[#6B4A33] py-6 text-xs text-[#A89580] sm:flex-row sm:flex-wrap">
             <span>© {new Date().getFullYear()} Kevin Titus Wamae</span>
             <span>Information on this site does not constitute formal legal advice until an engagement letter is executed.</span>
           </div>
@@ -542,7 +601,7 @@ export default function ClientHomepage() {
 
       {/* Mobile sticky CTA */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#4A2E1E] bg-[#2A1810] px-4 py-3 md:hidden">
-        <a href="#contact" className={`${BTN} block text-center`}>Book Consultation</a>
+        <a href={CONTACT.whatsapp} className={`${BTN} block w-full text-center`}>Book Consultation</a>
       </div>
     </div>
   );
