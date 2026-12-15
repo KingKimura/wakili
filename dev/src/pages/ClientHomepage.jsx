@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const CONTACT = {
-  whatsapp: 'https://wa.me/254700000000',
-  email: 'hello@example.com',
-  phone: '+254 700 000 000',
-  office: 'Nairobi, Kenya',
+  whatsapp: 'https://wa.me/254759829820',
+  email: 'kimuramaina@gmail.com',
+  phone: ' +254 759 829820',
+  office: 'Westlands, Nairobi, Kenya',
 };
 
 const LOGO = '/logo.png'; // put logo.png in your public/ folder
 
-const IMAGES = { about: { src: '1.jpg', alt: 'Portrait of Kevin Titus Wamae', tone: '#4A2E1E' }, help: null };
+const IMAGES = { about: { src: 'wakili.jpeg', alt: 'Portrait of Kevin Titus Wamae', tone: '#4A2E1E' }, help: null };
 
 // Hero slideshow: put image paths in src. Leave null to show a placeholder.
 const SLIDES = [
@@ -497,25 +497,56 @@ export default function ClientHomepage() {
       </section>
 
       {/* About */}
-      <section id="about" className={`${SECTION} scroll-mt-[72px]`}>
-        <div className={`${WRAP} grid items-center gap-8 md:grid-cols-2 md:gap-16`}>
-          <Reveal className="aspect-[4/3] overflow-hidden border border-[#E3D7C6] bg-[#4A2E1E]">
-            <Slot src={IMAGES.about.src} alt={IMAGES.about.alt} label="Working shot (4:3)" tone={IMAGES.about.tone} />
-          </Reveal>
-          <Reveal delay={150}>
-            <h2 className={H2}>About</h2>
-            <p className="mt-4 text-base text-[#4A3B2E] sm:mt-5 sm:text-lg">
-              I am regularly instructed by local and international investors, family offices and
-              high-net-worth individuals navigating Kenya’s regulatory, tax and immigration
-              frameworks. My practice combines technical excellence with commercial pragmatism,
-              focused on clear advice, risk management and practical outcomes.
-            </p>
-            <p className={`${SERIF} mt-5 border-l-4 border-[#B5470C] pl-4 text-xl italic text-[#4A2E1E] sm:mt-6 sm:pl-5 sm:text-[22px]`}>
-              Measured counsel. Practical solutions.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <section id="about" className={`${SECTION} scroll-mt-[72px] bg-[#F7F1E7]`}>
+  <div className={`${WRAP} grid items-center gap-0 md:grid-cols-12`}>
+    {/* Portrait with offset hairline frame */}
+    <Reveal className="relative md:col-span-5">
+      <div
+        aria-hidden
+        className="absolute -bottom-4 -right-4 h-full w-full border border-[#B5470C]/60"
+      />
+      <div className="relative overflow-hidden bg-[#4A2E1E]">
+        <Slot
+          src={IMAGES.about.src}
+          alt={IMAGES.about.alt}
+          label="Portrait (4:5)"
+          tone={IMAGES.about.tone}
+        />
+      </div>
+    </Reveal>
+
+    {/* Text panel, overlaps the photo on desktop */}
+    <Reveal
+      delay={150}
+      className="relative z-10 mt-12 bg-[#2A1A12] p-8 shadow-[0_30px_60px_-30px_rgba(42,26,18,0.7)] sm:p-12 md:col-span-7 md:-ml-16 md:mt-0 md:py-16 lg:p-16"
+    >
+      <div className="flex items-center gap-4">
+        <span className="h-px w-10 bg-[#D9A066]" />
+        <span className="text-xs font-medium uppercase tracking-[0.3em] text-[#D9A066]">
+          About
+        </span>
+      </div>
+
+      <h2 className={`${SERIF} mt-6 text-3xl leading-tight text-[#F7F1E7] sm:text-4xl lg:text-[44px]`}>
+        Measured counsel.
+        <span className="block italic text-[#D9A066]">Practical solutions.</span>
+      </h2>
+
+      <p className="mt-6 max-w-xl text-base leading-relaxed text-[#E9DFD0]/85 sm:text-lg">
+        I am regularly instructed by local and international investors, family offices and
+        high-net-worth individuals navigating Kenya’s regulatory, tax and immigration
+        frameworks. My practice combines technical excellence with commercial pragmatism,
+        focused on clear advice, risk management and practical outcomes.
+      </p>
+
+      <ul className="mt-10 grid grid-cols-3 border-t border-[#D9A066]/25 pt-6 text-center text-[11px] uppercase tracking-[0.25em] text-[#D9A066] sm:text-xs">
+        <li className="border-r border-[#D9A066]/25">Regulatory</li>
+        <li className="border-r border-[#D9A066]/25">Tax</li>
+        <li>Immigration</li>
+      </ul>
+    </Reveal>
+  </div>
+</section>
 
       {/* Clients */}
       <section id="clients" className={`${SECTION} scroll-mt-[72px]`}>
