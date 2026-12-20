@@ -549,7 +549,7 @@ export default function ClientHomepage() {
 </section>
 
       {/* Clients */}
-      <section id="clients" className={`${SECTION} scroll-mt-[72px]`}>
+      <section id="clients" className={`${SECTION} scroll-mt-18`}>
         <div className={`${WRAP} grid items-center gap-8 md:grid-cols-2 md:gap-16`}>
           <Reveal className="order-2 md:order-1">
             <h2 className={H2}>Clients I Advise</h2>
