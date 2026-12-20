@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { ChevronLeft, ChevronRight, Home, Calendar, BookOpen, Users, MessageSquare, Moon, Sun } from 'lucide-react';
 import { Link, useLocation, Routes, Route, Navigate } from 'react-router-dom';
+import AdminDashboard from './AdminDashboard.jsx';
 const Schedule = lazy(() => import('./Schedule.jsx'));
 const Clients = lazy(() => import('./Clients.jsx'));
 const Blog = lazy(() => import('./Blog.jsx'));
@@ -109,7 +110,7 @@ const menuItems = [
         <div className="p-6">
          <Routes>
   <Route index element={<Navigate to="home" replace />} />
-  <Route path="home" element={<h2 className="text-3xl font-bold dark:text-white">Home</h2>} />
+  <Route path="home" element={<AdminDashboard />} />
   <Route path="schedule" element={<Suspense fallback={<PageLoading />}><Schedule /></Suspense>} />
   <Route path="blog" element={<Suspense fallback={<PageLoading />}><Blog /></Suspense>} />
   <Route path="blog/:slug" element={<Suspense fallback={<PageLoading />}><Blog /></Suspense>} />

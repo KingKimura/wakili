@@ -7,6 +7,7 @@ const blogRoutes = require('./routes/blogRoutes');
 const clientRoutes = require('./routes/clientRoutes');
 const meetingRoutes = require('./routes/meetingRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
+const feedbackRoutes = require('./routes/feedback');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -55,6 +56,7 @@ app.use('/api/blogs', blogRoutes);
 app.use('/api/meetings', meetingRoutes);
 app.use('/api/schedule', scheduleRoutes);
 app.use('/api/clients', clientRoutes);
+app.use('/api/feedback', feedbackRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
