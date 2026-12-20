@@ -266,13 +266,13 @@ export default function ClientHomepage() {
 
           <nav aria-label="Main" className="hidden gap-7 text-[15px] text-[#EDE4D8] md:flex">
             {NAV_LINKS.map(([label, href]) => (
-              <a
+              <Link
                 key={label}
-                href={href}
+                to={href}
                 className="relative py-1 transition-colors after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-[#B5470C] after:transition-transform after:duration-300 hover:text-white hover:after:scale-x-100"
               >
                 {label}
-              </a>
+              </Link>
             ))}
           </nav>
 

@@ -5,7 +5,6 @@ import {
   ArticleReader,
   BlogAlert,
   BlogArticleForm,
-  BlogAuthorAccess,
   BlogAuthoring,
   BlogHeader,
   BlogReader,
@@ -23,6 +22,8 @@ const emptyArticle = {
   tags: '',
   status: 'draft',
 };
+
+const api = axios.create({ withCredentials: true });
 
 function getErrorMessage(error) {
   return error.response?.data?.error || error.message || 'An unexpected request error occurred.';
@@ -44,10 +45,6 @@ export default function Blog() {
   const navigate = useNavigate();
   const { slug } = useParams();
   const [mode, setMode] = useState('reader');
-  const [adminToken, setAdminToken] = useState('');
-  const [isAccessOpen, setIsAccessOpen] = useState(false);
-  const [isCheckingAccess, setIsCheckingAccess] = useState(false);
-  const [accessError, setAccessError] = useState('');
   const [publishedArticles, setPublishedArticles] = useState([]);
   const [authorArticles, setAuthorArticles] = useState([]);
   const [selectedArticle, setSelectedArticle] = useState(null);
@@ -69,7 +66,7 @@ export default function Blog() {
     let active = true;
     async function loadArticles() {
       setIsLoading(true);
-      const publishedResult = await Promise.allSettled([axios.get(BLOGS_URL)]).then(([result]) => result);
+      const publishedResult = await Promise.allSettled([api.get(BLOGS_URL)]).then(([result]) => result);
       if (!active) return;
 
       if (publishedResult.status === 'fulfilled' && Array.isArray(publishedResult.value.data)) {
@@ -93,29 +90,29 @@ export default function Blog() {
 
   useEffect(() => {
     let active = true;
-    if (!adminToken) return () => { active = false; };
-    axios.get(`${BLOGS_URL}?authoring=true`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-    }).then(({ data }) => {
-      if (active && Array.isArray(data)) {
-        setAuthorArticles(data);
-        setError('');
-      }
-    }).catch((requestError) => {
-      if (active) {
-        setAdminToken('');
-        setMode('reader');
-        setError(`Author access failed: ${getErrorMessage(requestError)}`);
-      }
-    });
+    if (mode !== 'author') return () => { active = false; };
+
+    api.get(`${BLOGS_URL}?authoring=true`)
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setAuthorArticles(data);
+          setError('');
+        }
+      })
+      .catch((requestError) => {
+        if (active) {
+          setMode('reader');
+          setError(`Author access failed: ${getErrorMessage(requestError)}`);
+        }
+      });
     return () => { active = false; };
-  }, [adminToken]);
+  }, [mode]);
 
   useEffect(() => {
     let active = true;
     if (!slug) return () => { active = false; };
 
-    axios.get(`${BLOGS_URL}/slug/${encodeURIComponent(slug)}`)
+    api.get(`${BLOGS_URL}/slug/${encodeURIComponent(slug)}`)
       .then(({ data }) => {
         if (active) {
           setSelectedArticle(data);
@@ -140,34 +137,8 @@ export default function Blog() {
   }
 
   function changeMode(nextMode) {
-    if (nextMode === 'author' && !adminToken) {
-      setAccessError('');
-      setIsAccessOpen(true);
-      return;
-    }
     setMode(nextMode);
     if (slug) navigate('/blog');
-  }
-
-  async function verifyAuthorAccess(token) {
-    setIsCheckingAccess(true);
-    setAccessError('');
-    try {
-      const { data } = await axios.get(`${BLOGS_URL}?authoring=true`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!Array.isArray(data)) throw new Error('Unexpected response from the server.');
-      setAdminToken(token);
-      setAuthorArticles(data);
-      setMode('author');
-      setIsAccessOpen(false);
-      if (slug) navigate('/blog');
-      setError('');
-    } catch (requestError) {
-      setAccessError(getErrorMessage(requestError));
-    } finally {
-      setIsCheckingAccess(false);
-    }
   }
 
   function openEditArticle(article) {
@@ -201,12 +172,8 @@ export default function Blog() {
     setSaving(true);
     try {
       const response = selectedArticle?._id
-        ? await axios.patch(`${BLOGS_URL}/${selectedArticle._id}`, payload, {
-          headers: { Authorization: `Bearer ${adminToken}` },
-        })
-        : await axios.post(BLOGS_URL, payload, {
-          headers: { Authorization: `Bearer ${adminToken}` },
-        });
+        ? await api.patch(`${BLOGS_URL}/${selectedArticle._id}`, payload)
+        : await api.post(BLOGS_URL, payload);
       const saved = response.data;
       setAuthorArticles((current) => selectedArticle?._id
         ? current.map((article) => article._id === saved._id ? saved : article)
@@ -231,9 +198,7 @@ export default function Blog() {
     const status = article.status === 'published' ? 'draft' : 'published';
     setBusyArticleId(article._id);
     try {
-      const { data } = await axios.patch(`${BLOGS_URL}/${article._id}`, { status }, {
-        headers: { Authorization: `Bearer ${adminToken}` },
-      });
+      const { data } = await api.patch(`${BLOGS_URL}/${article._id}`, { status });
       setAuthorArticles((current) => current.map((item) => item._id === data._id ? data : item));
       setPublishedArticles((current) => status === 'published'
         ? [data, ...current.filter((item) => item._id !== data._id)]
@@ -251,9 +216,7 @@ export default function Blog() {
     if (!window.confirm(`Delete "${article.title}"? This cannot be undone.`)) return;
     setBusyArticleId(article._id);
     try {
-      await axios.delete(`${BLOGS_URL}/${article._id}`, {
-        headers: { Authorization: `Bearer ${adminToken}` },
-      });
+      await api.delete(`${BLOGS_URL}/${article._id}`);
       setAuthorArticles((current) => current.filter((item) => item._id !== article._id));
       setPublishedArticles((current) => current.filter((item) => item._id !== article._id));
       setError('');
@@ -272,9 +235,7 @@ export default function Blog() {
     setUploadingCover(true);
     setEditorError('');
     try {
-      const { data } = await axios.post(MEDIA_URL, uploadData, {
-        headers: { Authorization: `Bearer ${adminToken}` },
-      });
+      const { data } = await api.post(MEDIA_URL, uploadData);
       setForm((current) => ({ ...current, coverImage: data.url }));
     } catch (uploadError) {
       setEditorError(getErrorMessage(uploadError));
@@ -329,15 +290,6 @@ export default function Blog() {
           onEditorError={handleEditorError}
           onCoverUpload={uploadCover}
           coverUploading={uploadingCover}
-          authToken={adminToken}
-        />
-      )}
-      {isAccessOpen && (
-        <BlogAuthorAccess
-          onClose={() => setIsAccessOpen(false)}
-          onSubmit={verifyAuthorAccess}
-          error={accessError}
-          submitting={isCheckingAccess}
         />
       )}
     </div>
