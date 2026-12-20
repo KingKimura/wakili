@@ -1,5 +1,4 @@
 const { Router } = require('express');
-const crypto = require('crypto');
 const multer = require('multer');
 const sanitizeHtml = require('sanitize-html');
 const Blog = require('../models/Blog');
@@ -44,20 +43,6 @@ const sanitizeOptions = {
     a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }, true),
   },
 };
-
-function requireAuthor(req, res, next) {
-  const expectedToken = process.env.BLOG_ADMIN_TOKEN;
-  if (!expectedToken) {
-    return res.status(503).json({ error: 'Blog authoring is not configured on the server.' });
-  }
-  const suppliedToken = req.get('authorization')?.replace(/^Bearer\s+/i, '') || '';
-  const expected = Buffer.from(expectedToken);
-  const supplied = Buffer.from(suppliedToken);
-  const valid = expected.length === supplied.length
-    && crypto.timingSafeEqual(expected, supplied);
-  if (!valid) return res.status(401).json({ error: 'Author access is required.' });
-  next();
-}
 
 function pickBlogFields(req, _res, next) {
   const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
@@ -104,10 +89,7 @@ function articleResponse(article) {
   return result;
 }
 
-router.get('/', (req, res, next) => {
-  if (req.query.authoring === 'true') return requireAuthor(req, res, next);
-  next();
-}, async (req, res) => {
+router.get('/', async (req, res) => {
   const filter = req.query.authoring === 'true' ? {} : { status: 'published' };
   const articles = await Blog.find(filter).sort({ createdAt: -1 });
   res.json(articles.map(articleResponse));
@@ -119,7 +101,7 @@ router.get('/slug/:slug', async (req, res) => {
   res.json(articleResponse(article));
 });
 
-router.post('/media', requireAuthor, upload.single('image'), async (req, res, next) => {
+router.post('/media', upload.single('image'), async (req, res, next) => {
   if (!req.file) {
     return res.status(400).json({ error: 'Choose an image to upload.' });
   }
@@ -131,7 +113,7 @@ router.post('/media', requireAuthor, upload.single('image'), async (req, res, ne
     const result = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         { folder: 'wakili/blog', resource_type: 'image' },
-        (error, uploaded) => error ? reject(error) : resolve(uploaded)
+        (error, uploaded) => (error ? reject(error) : resolve(uploaded))
       );
       stream.end(req.file.buffer);
     });
@@ -141,18 +123,18 @@ router.post('/media', requireAuthor, upload.single('image'), async (req, res, ne
   }
 });
 
-router.post('/', requireAuthor, pickBlogFields, normalizeTags, async (req, res) => {
+router.post('/', pickBlogFields, normalizeTags, async (req, res) => {
   const article = await Blog.create(req.body);
   res.status(201).json(articleResponse(article));
 });
 
-router.get('/:id', requireAuthor, async (req, res) => {
+router.get('/:id', async (req, res) => {
   const article = await Blog.findById(req.params.id);
   if (!article) return res.status(404).json({ error: 'Article not found.' });
   res.json(articleResponse(article));
 });
 
-router.patch('/:id', requireAuthor, pickBlogFields, normalizeTags, async (req, res) => {
+router.patch('/:id', pickBlogFields, normalizeTags, async (req, res) => {
   const article = await Blog.findById(req.params.id);
   if (!article) return res.status(404).json({ error: 'Article not found.' });
 
@@ -163,7 +145,7 @@ router.patch('/:id', requireAuthor, pickBlogFields, normalizeTags, async (req, r
   res.json(articleResponse(article));
 });
 
-router.delete('/:id', requireAuthor, async (req, res) => {
+router.delete('/:id', async (req, res) => {
   const article = await Blog.findByIdAndDelete(req.params.id);
   if (!article) return res.status(404).json({ error: 'Article not found.' });
   res.status(204).end();
