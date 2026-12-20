@@ -88,11 +88,7 @@ export function BlogReader({ articles, selectedTag, onTagChange, onOpen, isLoadi
   if (isLoading) return <LoadingState />;
   return (
     <div>
-      <section className="mb-6 rounded-2xl bg-stone-900 px-6 py-10 text-white sm:px-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">The Wakili journal</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">Clear perspectives for the decisions that matter.</h2>
-        <p className="mt-3 max-w-xl text-sm leading-6 text-stone-300">Explore practical notes, updates, and insights from our legal team.</p>
-      </section>
+     
       {tags.length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => onTagChange('')} className={`rounded-full px-3 py-1.5 text-xs font-medium ${!selectedTag ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`}>All topics</button>
