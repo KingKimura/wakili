@@ -76,6 +76,7 @@ const NAV_LINKS = [
   ['About', '#about'],
   ['Practice Areas', '#practice-areas'],
   ['Clients I Advise', '#clients'],
+  ['Insights', '/blog'],
   ['Contact', '#contact'],
 ];
 

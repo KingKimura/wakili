@@ -7,6 +7,8 @@ import ClientHomepage from './pages/ClientHomepage.jsx';
 import Login from './pages/Login.jsx';
 
 import AdminLayout from './pages/Admin.jsx';
+import PublicBlog from './pages/PublicBlog.jsx';
+
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -15,6 +17,11 @@ createRoot(document.getElementById('root')).render(
         {/* Public routes */}
         <Route path="/" element={<ClientHomepage />} />
         <Route path="/login" element={<Login />} />
+      
+<Route path="/login" element={<Login />} />
+<Route path="/blog" element={<PublicBlog />} />
+<Route path="/blog/:slug" element={<PublicBlog />} />
+
 
         {/* Protected admin routes */}
         <Route element={<ProtectedRoute />}>
